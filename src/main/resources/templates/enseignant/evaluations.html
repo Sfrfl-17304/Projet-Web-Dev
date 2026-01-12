@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Évaluations du Module - Enseignant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/enseignant/dashboard">
+                <i class="bi bi-person-badge"></i> Espace Enseignant
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/enseignant/dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/enseignant/modules">Mes Modules</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/enseignant/emploi-du-temps">Emploi du Temps</a>
+                    </li>
+                </ul>
+                <form th:action="@{/logout}" method="post" class="d-flex">
+                    <button class="btn btn-outline-light" type="submit">
+                        <i class="bi bi-box-arrow-right"></i> Déconnexion
+                    </button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-clipboard-data"></i> Évaluations du Module</h2>
+            <a th:href="@{/enseignant/modules}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Retour aux modules
+            </a>
+        </div>
+
+        <div th:if="${param.success}" class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle"></i> <span th:text="${param.success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle"></i> <span th:text="${param.error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-book"></i> 
+                    <span th:text="${module.nom}">Nom du Module</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <p class="mb-1"><strong>Filière:</strong> <span th:text="${module.filiere}">Filière</span></p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="mb-1"><strong>Semestre:</strong> <span th:text="${module.semestre}">Semestre</span></p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="mb-1"><strong>Étudiants évalués:</strong> 
+                            <span th:text="${evaluations != null ? #lists.size(evaluations) : 0}">0</span> / 
+                            <span th:text="${etudiants != null ? #lists.size(etudiants) : 0}">0</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${evaluations != null and !evaluations.isEmpty()}" class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-list-check"></i> 
+                    Liste des Évaluations
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Étudiant</th>
+                                <th>Note TP</th>
+                                <th>Note DS</th>
+                                <th>Note Projet</th>
+                                <th>Note Participation</th>
+                                <th>Note Finale</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="evaluation : ${evaluations}">
+                                <td>
+                                    <strong th:text="${evaluation.etudiant.user.nom + ' ' + evaluation.etudiant.user.prenom}">Nom Prénom</strong>
+                                    <br>
+                                    <small class="text-muted" th:text="${evaluation.etudiant.user.email}">Email</small>
+                                </td>
+                                <td>
+                                    <span th:if="${evaluation.noteTp != null}" th:text="${evaluation.noteTp}">-</span>
+                                    <span th:unless="${evaluation.noteTp != null}" class="text-muted">-</span>
+                                </td>
+                                <td>
+                                    <span th:if="${evaluation.noteDs != null}" th:text="${evaluation.noteDs}">-</span>
+                                    <span th:unless="${evaluation.noteDs != null}" class="text-muted">-</span>
+                                </td>
+                                <td>
+                                    <span th:if="${evaluation.noteProjet != null}" th:text="${evaluation.noteProjet}">-</span>
+                                    <span th:unless="${evaluation.noteProjet != null}" class="text-muted">-</span>
+                                </td>
+                                <td>
+                                    <span th:if="${evaluation.noteParticipation != null}" th:text="${evaluation.noteParticipation}">-</span>
+                                    <span th:unless="${evaluation.noteParticipation != null}" class="text-muted">-</span>
+                                </td>
+                                <td>
+                                    <strong>
+                                        <span th:if="${evaluation.noteFinale != null}" 
+                                              th:classappend="${evaluation.noteFinale >= 10 ? 'text-success' : 'text-danger'}"
+                                              th:text="${evaluation.noteFinale}">0.00</span>
+                                    </strong>
+                                </td>
+                                <td>
+                                    <span th:if="${evaluation.dateEvaluation != null}" 
+                                          th:text="${#temporals.format(evaluation.dateEvaluation, 'dd/MM/yyyy HH:mm')}">Date</span>
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-info" 
+                                            data-bs-toggle="modal" 
+                                            th:attr="data-bs-target='#feedbackModal' + ${evaluation.id}"
+                                            th:if="${evaluation.feedback != null and !evaluation.feedback.isEmpty()}">
+                                        <i class="bi bi-chat-left-text"></i> Feedback
+                                    </button>
+                                    
+                                    <!-- Modal pour le feedback -->
+                                    <div class="modal fade" th:id="'feedbackModal' + ${evaluation.id}" tabindex="-1">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">
+                                                        Feedback - <span th:text="${evaluation.etudiant.user.nom + ' ' + evaluation.etudiant.user.prenom}"></span>
+                                                    </h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p th:text="${evaluation.feedback}">Feedback</p>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${evaluations == null or evaluations.isEmpty()}" class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Aucune évaluation enregistrée pour ce module.
+            <a th:href="@{/enseignant/modules/{id}/etudiants(id=${module.id})}" class="alert-link">
+                Commencer à évaluer les étudiants
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

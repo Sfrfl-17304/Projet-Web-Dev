@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Affecter Module - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/admin/dashboard">
+                <i class="bi bi-mortarboard-fill"></i> Academic Management - Admin
+            </a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h2><i class="bi bi-link-45deg"></i> Affecter le Module: <span th:text="${module.nom}"></span></h2>
+
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle"></i> <span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Affectation d'enseignant -->
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5><i class="bi bi-person-badge"></i> Affecter un Enseignant</h5>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/admin/modules/{id}/affecter-enseignant(id=${module.id})}" method="post">
+                    <div class="mb-3">
+                        <label for="enseignantId" class="form-label">Sélectionner un enseignant</label>
+                        <select class="form-select" id="enseignantId" name="enseignantId" required>
+                            <option value="">Choisir un enseignant...</option>
+                            <option th:each="ens : ${enseignants}" 
+                                    th:value="${ens.id}" 
+                                    th:text="${ens.user.nom + ' ' + ens.user.prenom + ' - ' + ens.specialite}"></option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle"></i> Affecter l'enseignant
+                    </button>
+                </form>
+
+                <!-- Liste des enseignants affectés -->
+                <div class="mt-4" th:if="${!module.enseignants.isEmpty()}">
+                    <h6>Enseignants affectés:</h6>
+                    <ul class="list-group">
+                        <li class="list-group-item" th:each="ens : ${module.enseignants}">
+                            <span th:text="${ens.user.nom + ' ' + ens.user.prenom}"></span>
+                            <span class="badge bg-info" th:if="${module.enseignantResponsable != null && module.enseignantResponsable.id == ens.id}">Responsable</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Affectation d'étudiants -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5><i class="bi bi-people"></i> Affecter des Étudiants</h5>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/admin/modules/{id}/affecter-etudiants(id=${module.id})}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Sélectionner les étudiants (Ctrl+Click pour sélection multiple)</label>
+                        <select class="form-select" name="etudiantIds" multiple size="10" required>
+                            <option th:each="etud : ${etudiants}" 
+                                    th:value="${etud.id}" 
+                                    th:text="${etud.user.nom + ' ' + etud.user.prenom + ' (' + etud.filiere + ' - ' + etud.groupeTdTp + ')'}"></option>
+                        </select>
+                        <small class="form-text text-muted">Maintenez Ctrl (ou Cmd sur Mac) pour sélectionner plusieurs étudiants</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Affecter les étudiants
+                    </button>
+                </form>
+
+                <!-- Liste des étudiants affectés -->
+                <div class="mt-4" th:if="${!module.etudiants.isEmpty()}">
+                    <h6>Étudiants affectés (<span th:text="${module.etudiants.size()}"></span>):</h6>
+                    <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Filière</th>
+                                    <th>Groupe</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="etud : ${module.etudiants}">
+                                    <td th:text="${etud.user.nom + ' ' + etud.user.prenom}"></td>
+                                    <td th:text="${etud.filiere}"></td>
+                                    <td th:text="${etud.groupeTdTp}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <a href="/admin/modules" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Retour aux Modules
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

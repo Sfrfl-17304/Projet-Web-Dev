@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nouvelle Évaluation - Enseignant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/enseignant/dashboard">
+                <i class="bi bi-person-badge"></i> Espace Enseignant
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/enseignant/dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/enseignant/modules">Mes Modules</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/enseignant/emploi-du-temps">Emploi du Temps</a>
+                    </li>
+                </ul>
+                <form th:action="@{/logout}" method="post" class="d-flex">
+                    <button class="btn btn-outline-light" type="submit">
+                        <i class="bi bi-box-arrow-right"></i> Déconnexion
+                    </button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-clipboard-check"></i> Nouvelle Évaluation</h2>
+            <a th:href="@{/enseignant/modules/{id}/etudiants(id=${module.id})}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Retour
+            </a>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="mb-0"><i class="bi bi-book"></i> Module</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-1"><strong th:text="${module.nom}">Nom du Module</strong></p>
+                        <p class="mb-0 text-muted">
+                            <span th:text="${module.filiere}">Filière</span> - 
+                            <span th:text="${module.semestre}">Semestre</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h6 class="mb-0"><i class="bi bi-person"></i> Étudiant</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-1">
+                            <strong th:text="${etudiant.user.nom + ' ' + etudiant.user.prenom}">Nom Prénom</strong>
+                        </p>
+                        <p class="mb-0 text-muted" th:text="${etudiant.user.email}">Email</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Saisir les Notes</h5>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/enseignant/evaluations/sauvegarder}" method="post" th:object="${evaluation}">
+                    <input type="hidden" name="moduleId" th:value="${module.id}">
+                    <input type="hidden" name="etudiantId" th:value="${etudiant.id}">
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="noteTp" class="form-label">
+                                <i class="bi bi-laptop"></i> Note TP (sur 20)
+                            </label>
+                            <input type="number" step="0.01" min="0" max="20" class="form-control" 
+                                   id="noteTp" th:field="*{noteTp}" placeholder="Ex: 15.50">
+                            <div class="form-text">Note de Travaux Pratiques</div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="noteDs" class="form-label">
+                                <i class="bi bi-file-earmark-text"></i> Note DS (sur 20)
+                            </label>
+                            <input type="number" step="0.01" min="0" max="20" class="form-control" 
+                                   id="noteDs" th:field="*{noteDs}" placeholder="Ex: 14.00">
+                            <div class="form-text">Note de Devoir Surveillé</div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="noteProjet" class="form-label">
+                                <i class="bi bi-folder"></i> Note Projet (sur 20)
+                            </label>
+                            <input type="number" step="0.01" min="0" max="20" class="form-control" 
+                                   id="noteProjet" th:field="*{noteProjet}" placeholder="Ex: 16.75">
+                            <div class="form-text">Note de Projet</div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="noteParticipation" class="form-label">
+                                <i class="bi bi-hand-thumbs-up"></i> Note Participation (sur 20)
+                            </label>
+                            <input type="number" step="0.01" min="0" max="20" class="form-control" 
+                                   id="noteParticipation" th:field="*{noteParticipation}" placeholder="Ex: 18.00">
+                            <div class="form-text">Note de Participation</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="noteFinale" class="form-label">
+                            <i class="bi bi-star-fill"></i> Note Finale (sur 20) *
+                        </label>
+                        <input type="number" step="0.01" min="0" max="20" class="form-control" 
+                               id="noteFinale" th:field="*{noteFinale}" required placeholder="Ex: 15.25">
+                        <div class="form-text">Note finale calculée ou saisie manuellement</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="feedback" class="form-label">
+                            <i class="bi bi-chat-left-text"></i> Feedback / Commentaires
+                        </label>
+                        <textarea class="form-control" id="feedback" th:field="*{feedback}" 
+                                  rows="4" placeholder="Observations, commentaires, conseils pour l'étudiant..."></textarea>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 
+                        <strong>Note:</strong> La note finale est obligatoire. Les autres notes sont optionnelles.
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Enregistrer l'Évaluation
+                        </button>
+                        <a th:href="@{/enseignant/modules/{id}/etudiants(id=${module.id})}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

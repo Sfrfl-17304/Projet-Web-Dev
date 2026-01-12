@@ -1,0 +1,9 @@
+- [x] Verify that the copilot-instructions.md file in the .github directory is created.
+- [x] Clarify Project Requirements - Academic management system with Spring Boot
+- [x] Scaffold the Project - Structure complète créée
+- [x] Customize the Project - Entités, services, contrôleurs et templates créés
+- [x] Install Required Extensions - Non requis
+- [x] Compile the Project - Build scripts créés, Maven requis
+- [x] Create and Run Task - Tâche VS Code créée
+- [x] Launch the Project - Guide d'installation fourni
+- [x] Ensure Documentation is Complete - README.md et INSTALLATION.md créés

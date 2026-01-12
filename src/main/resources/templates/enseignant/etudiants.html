@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Étudiants du Module - Enseignant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/enseignant/dashboard">
+                <i class="bi bi-person-badge"></i> Espace Enseignant
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/enseignant/dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/enseignant/modules">Mes Modules</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/enseignant/emploi-du-temps">Emploi du Temps</a>
+                    </li>
+                </ul>
+                <form th:action="@{/logout}" method="post" class="d-flex">
+                    <button class="btn btn-outline-light" type="submit">
+                        <i class="bi bi-box-arrow-right"></i> Déconnexion
+                    </button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-people-fill"></i> Étudiants du Module</h2>
+            <a th:href="@{/enseignant/modules}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Retour aux modules
+            </a>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-book"></i> 
+                    <span th:text="${module.nom}">Nom du Module</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <p class="mb-1"><strong>Filière:</strong> <span th:text="${module.filiere}">Filière</span></p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="mb-1"><strong>Semestre:</strong> <span th:text="${module.semestre}">Semestre</span></p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="mb-1"><strong>Volume Horaire:</strong> <span th:text="${module.volumeHoraire}">0</span>h</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${etudiants != null and !etudiants.isEmpty()}" class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-list-check"></i> 
+                    Liste des Étudiants (<span th:text="${#lists.size(etudiants)}">0</span>)
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Nom</th>
+                                <th>Prénom</th>
+                                <th>Email</th>
+                                <th>Filière</th>
+                                <th>Groupe TD/TP</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="etudiant : ${etudiants}">
+                                <td th:text="${etudiant.user.nom}">Nom</td>
+                                <td th:text="${etudiant.user.prenom}">Prénom</td>
+                                <td th:text="${etudiant.user.email}">Email</td>
+                                <td th:text="${etudiant.filiere}">Filière</td>
+                                <td>
+                                    <span class="badge bg-info" th:text="${etudiant.groupeTdTp}">Groupe</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/enseignant/evaluations/nouvelle(moduleId=${module.id}, etudiantId=${etudiant.id})}" 
+                                       class="btn btn-sm btn-primary">
+                                        <i class="bi bi-pencil-square"></i> Évaluer
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${etudiants == null or etudiants.isEmpty()}" class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Aucun étudiant inscrit à ce module.
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulaire Module - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/admin/dashboard">
+                <i class="bi bi-mortarboard-fill"></i> Academic Management - Admin
+            </a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h2><i class="bi bi-book"></i> Nouveau Module</h2>
+
+        <div class="card mt-4">
+            <div class="card-body">
+                <form th:action="@{/admin/modules/nouveau}" method="post" th:object="${module}">
+                    <div class="mb-3">
+                        <label for="nom" class="form-label">Nom du Module *</label>
+                        <input type="text" class="form-control" id="nom" th:field="*{nom}" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="filiere" class="form-label">Filière *</label>
+                            <select class="form-select" id="filiere" th:field="*{filiere}" required>
+                                <option value="">Sélectionner...</option>
+                                <option value="Informatique">Informatique</option>
+                                <option value="Mathématiques">Mathématiques</option>
+                                <option value="Physique">Physique</option>
+                                <option value="Chimie">Chimie</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label for="semestre" class="form-label">Semestre *</label>
+                            <select class="form-select" id="semestre" th:field="*{semestre}" required>
+                                <option value="">Sélectionner...</option>
+                                <option value="1">Semestre 1</option>
+                                <option value="2">Semestre 2</option>
+                                <option value="3">Semestre 3</option>
+                                <option value="4">Semestre 4</option>
+                                <option value="5">Semestre 5</option>
+                                <option value="6">Semestre 6</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label for="volumeHoraire" class="form-label">Volume Horaire *</label>
+                            <input type="number" class="form-control" id="volumeHoraire" th:field="*{volumeHoraire}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="enseignantResponsable" class="form-label">Enseignant Responsable</label>
+                        <select class="form-select" id="enseignantResponsable" th:field="*{enseignantResponsable}">
+                            <option value="">Sélectionner...</option>
+                            <option th:each="ens : ${enseignants}" 
+                                    th:value="${ens.id}" 
+                                    th:text="${ens.user.nom + ' ' + ens.user.prenom + ' - ' + ens.specialite}"></option>
+                        </select>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Enregistrer
+                        </button>
+                        <a href="/admin/modules" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
